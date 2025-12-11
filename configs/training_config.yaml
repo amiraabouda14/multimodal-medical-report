@@ -1,0 +1,164 @@
+# Model Configuration
+model:
+  architecture: "blip2"  # "blip2" or "llava_med"
+  pretrained: true
+  pretrained_model_name: "blip2-opt-2.7b"
+  freeze_vision_encoder: false
+  freeze_language_model: false
+  vision_model: "openai/clip-vit-large-patch14"
+  language_model: "facebook/opt-2.7b"
+
+# LoRA Configuration
+lora:
+  enabled: true
+  rank: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "v_proj"
+    - "out_proj"
+    - "fc1"
+    - "fc2"
+  modules_to_save:
+    - "default"
+  bias: "none"  # "none", "all", "lora_only"
+  task_type: "CAUSAL_LM"
+
+# Training Parameters
+training:
+  num_epochs: 10
+  batch_size: 32
+  gradient_accumulation_steps: 1
+  learning_rate: 1.0e-4
+  weight_decay: 0.01
+  warmup_steps: 1000
+  warmup_ratio: 0.0
+  num_warmup_steps: 1000
+  max_grad_norm: 1.0
+  
+  # Scheduler
+  scheduler: "cosine"  # "linear", "cosine", "polynomial"
+  num_cycles: 0.5
+  
+  # Optimization
+  optimizer: "adamw"  # "adam", "adamw", "sgd"
+  adam_epsilon: 1.0e-8
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  
+  # Mixed Precision
+  mixed_precision: "fp16"  # "no", "fp16", "bf16"
+  
+  # Gradient Checkpointing
+  gradient_checkpointing: true
+  
+  # Logging
+  logging_steps: 100
+  save_steps: 500
+  eval_steps: 500
+  save_total_limit: 3
+  
+  # Device
+  device: "cuda"
+  num_gpus: 1
+  
+  # Other
+  seed: 42
+  dataloader_num_workers: 4
+  pin_memory: true
+  remove_unused_columns: false
+
+# Data Configuration
+data:
+  dataset_name: "mimic-cxr"  # "mimic-cxr", "iu-xray", "both"
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  
+  train_dir: "./data/processed/train"
+  val_dir: "./data/processed/val"
+  test_dir: "./data/processed/test"
+  
+  # Image Configuration
+  image_size: 384
+  image_norm_mean: [0.48145466, 0.4578275, 0.40821073]
+  image_norm_std: [0.26862954, 0.26130258, 0.27577711]
+  
+  # Text Configuration
+  max_report_length: 256
+  max_findings_length: 128
+  max_impressions_length: 128
+  
+  # Augmentation
+  augmentation:
+    enabled: true
+    random_flip: true
+    random_rotation: 10
+    random_brightness: 0.2
+    random_contrast: 0.2
+    random_crop: true
+
+# Model-specific Parameters
+model_specific:
+  # BLIP-2 specific
+  blip2:
+    num_query_tokens: 32
+    qformer_hidden_size: 768
+    qformer_num_hidden_layers: 12
+    qformer_attention_heads: 12
+  
+  # LLaVA-Med specific
+  llava_med:
+    temperature: 0.7
+    top_p: 0.9
+    num_beams: 4
+    max_new_tokens: 256
+
+# Evaluation Configuration
+evaluation:
+  metrics:
+    - "bleu"
+    - "meteor"
+    - "cider"
+    - "rouge"
+  bleu_weights: [0.25, 0.25, 0.25, 0.25]
+  cider_force_keywords: false
+  
+  # Inference parameters
+  beam_size: 4
+  length_penalty: 1.0
+  early_stopping: true
+  temperature: 0.7
+  top_p: 0.9
+  top_k: 50
+  repetition_penalty: 1.2
+
+# Checkpointing & Resuming
+checkpoint:
+  resume_from_checkpoint: null  # Path to checkpoint to resume from
+  output_dir: "./models/checkpoints"
+  best_model_dir: "./models/final"
+  save_best_model: true
+  metric_for_best_model: "eval_cider"
+  greater_is_better: true
+
+# Validation
+validation:
+  eval_strategy: "steps"  # "no", "steps", "epoch"
+  eval_steps: 500
+  per_device_eval_batch_size: 64
+  metric_for_best_model: "cider"
+  greater_is_better: true
+  load_best_model_at_end: true
+
+# Callbacks
+callbacks:
+  use_tensorboard: true
+  tensorboard_dir: "./logs/tensorboard"
+  use_wandb: false
+  wandb_project: "medical-report-generation"
+  early_stopping:
+    enabled: true
+    patience: 3
+    metric: "eval_cider"

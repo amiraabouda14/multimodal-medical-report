@@ -1,0 +1,70 @@
+# Core Dependencies
+torch==2.1.0
+torchvision==0.16.0
+torchaudio==0.16.0
+
+# Vision-Language Models
+transformers==4.35.0
+Pillow==10.0.1
+opencv-python==4.8.1.78
+
+# Data Processing
+numpy==1.24.3
+pandas==2.1.1
+scikit-learn==1.3.2
+scikit-image==0.22.0
+
+# NLP & Text Processing
+nltk==3.8.1
+rouge-score==0.1.2
+bleurt==0.0.1
+
+# Metrics & Evaluation
+pycocoevalcap==1.2
+meteor==1.0.0
+pybleu==0.1.1
+
+# LoRA & Parameter Efficient Fine-tuning
+peft==0.7.1
+bitsandbytes==0.41.1
+
+# Utilities
+pyyaml==6.0.1
+python-dotenv==1.0.0
+tqdm==4.66.1
+
+# Logging & Monitoring
+tensorboard==2.14.0
+wandb==0.15.12
+loguru==0.7.2
+
+# Development & Testing
+pytest==7.4.3
+black==23.12.0
+flake8==6.1.0
+isort==5.13.2
+
+# Jupyter & Notebooks
+jupyter==1.0.0
+jupyterlab==4.0.9
+ipywidgets==8.1.1
+
+# Optional: Model Export
+onnx==1.15.0
+onnxruntime==1.17.0
+
+# Optional: Inference Optimization
+accelerate==0.24.1
+safetensors==0.4.1
+
+# Medical Imaging
+pydicom==2.3.1  # For DICOM files
+albumentations==1.3.1  # Advanced augmentation
+
+# Optional: Distributed Training
+deepspeed==0.12.6  # For multi-GPU training
+
+# Optional: Inference Server
+fastapi==0.104.1
+uvicorn==0.24.0
+python-multipart==0.0.6
